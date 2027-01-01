@@ -99,7 +99,7 @@ def prepare(ctx, kernel_build=False):
         seed_input = None
         if spec.get('skip_setup'):
             lab_user = os.environ.get('UNIXNU_LAB_USER', 'unixnu')
-            seed_cmd.extend(['--user-stdin', '--auto-login'])
+            seed_cmd.extend(['--user-stdin'])
             seed_input = json.dumps({'name': lab_user, 'password': lab_password}) + '\n'
         if init and os.geteuid() == 0:
             subprocess.run(seed_cmd, cwd=ctx.tree, input=seed_input, text=True, check=True)
