@@ -390,6 +390,12 @@ def build(parser, args, os_mount):
                 add_keyboard_types(scratch, args.keyboard_type)
             if args.auto_login:
                 add_auto_login(scratch, *args.user.split(':', 1))
+            # AirDrop: system Sharing defaults need PIN pairing off on this port (#323).
+            sharing = scratch / 'Library/Preferences/com.apple.Sharing.plist'
+            sharing.parent.mkdir(parents=True, exist_ok=True)
+            prefs = plistlib.loads(sharing.read_bytes()) if sharing.is_file() else {}
+            prefs['PINPairingAirDrop'] = False
+            write_root(sharing, plistlib.dumps(prefs, fmt=plistlib.FMT_BINARY), 0o644)
             remove_volume_logs(scratch)
             with new_volume(raw, '512m') as mount:
                 subprocess.run(['ditto', scratch, mount], check=True)
